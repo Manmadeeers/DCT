@@ -169,7 +169,7 @@ services:
       context: .
       dockerfile: Dockerfile.pubsub
       args:
-        SUBSCRIBER_PROJECT: services/Warehouse.AuditSubscriber/Warehouse.AuditSubscriber.csproj
+        SUBSCRIBER_OUTPUT: pubsub-publish/audit
 
     command:
       - Warehouse.AuditSubscriber.dll
@@ -193,7 +193,7 @@ services:
       context: .
       dockerfile: Dockerfile.pubsub
       args:
-        SUBSCRIBER_PROJECT: services/Warehouse.NotificationSubscriber/Warehouse.NotificationSubscriber.csproj
+        SUBSCRIBER_OUTPUT: pubsub-publish/notifications
 
     command:
       - Warehouse.NotificationSubscriber.dll
@@ -218,7 +218,7 @@ services:
       context: .
       dockerfile: Dockerfile.pubsub
       args:
-        SUBSCRIBER_PROJECT: services/Warehouse.CatalogSubscriber/Warehouse.CatalogSubscriber.csproj
+        SUBSCRIBER_OUTPUT: pubsub-publish/catalog
 
     command:
       - Warehouse.CatalogSubscriber.dll
@@ -242,7 +242,7 @@ services:
       context: .
       dockerfile: Dockerfile.pubsub
       args:
-        SUBSCRIBER_PROJECT: services/Warehouse.EventAnalyticsSubscriber/Warehouse.EventAnalyticsSubscriber.csproj
+        SUBSCRIBER_OUTPUT: pubsub-publish/eventanalytics
 
     command:
       - Warehouse.EventAnalyticsSubscriber.dll

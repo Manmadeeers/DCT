@@ -3,4 +3,3 @@
 .idea/
 .git/
 .env.rabbitmq
-pubsub-publish/

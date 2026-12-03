@@ -1,0 +1,71 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: warehouse-api
+spec:
+  replicas: 1
+
+  selector:
+    matchLabels:
+      app: warehouse-api
+
+  template:
+    metadata:
+      labels:
+        app: warehouse-api
+
+    spec:
+      containers:
+        - name: warehouse-api
+          image: warehouse-api:lab9
+          imagePullPolicy: IfNotPresent
+
+          ports:
+            - name: http
+              containerPort: 8080
+
+          envFrom:
+            - configMapRef:
+                name: warehouse-config
+
+            - secretRef:
+                name: warehouse-secrets
+
+          env:
+            - name: ASPNETCORE_ENVIRONMENT
+              value: "Production"
+
+            - name: ASPNETCORE_URLS
+              value: "http://+:8080"
+
+            - name: Broker__BaseUrl
+              value: "http://host.docker.internal:5080/"
+
+            - name: Broker__Endpoints__0
+              value: "http://host.docker.internal:5080/"
+
+            - name: Broker__Endpoints__1
+              value: "http://host.docker.internal:5081/"
+
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 10
+            periodSeconds: 5
+            failureThreshold: 12
+
+          livenessProbe:
+            httpGet:
+              path: /api/config
+              port: http
+            initialDelaySeconds: 10
+            periodSeconds: 10
+
+          resources:
+            requests:
+              memory: "128Mi"
+              cpu: "100m"
+            limits:
+              memory: "512Mi"
+              cpu: "500m"

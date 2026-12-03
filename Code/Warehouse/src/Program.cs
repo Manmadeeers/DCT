@@ -9,6 +9,8 @@ using Warehouse.Messaging;
 
 var builder = WebApplication.CreateBuilder(args);
 
+var appMode = Environment.GetEnvironmentVariable("APP_MODE") ?? "Development";
+
 builder.Services.AddControllers();
 
 builder.Services.AddOptions<ConsensusOptions>()
@@ -105,6 +107,10 @@ builder.Services.AddCors(options =>
 
 var app = builder.Build();
 
+app.Logger.LogInformation(
+    "Application mode: {AppMode}",
+    appMode);
+
 app.UseExceptionHandler();
 
 app.UseMiddleware<ServerTimeMiddleware>();
@@ -115,6 +121,13 @@ app.UseCors("WarehouseClient");
 app.UseSwagger();
 app.UseSwaggerUI();
 
+app.MapGet(
+    "/api/config",
+    () => Results.Ok(new
+    {
+        appMode
+    }));
+    
 app.MapControllers();
 
 app.MapGet(
@@ -134,6 +147,9 @@ app.MapGet(
                 ? StatusCodes.Status200OK
                 : StatusCodes.Status503ServiceUnavailable);
     });
+
+
+
 
 app.Run();
 
