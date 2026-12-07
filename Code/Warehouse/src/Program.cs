@@ -10,6 +10,7 @@ using Warehouse.Messaging;
 var builder = WebApplication.CreateBuilder(args);
 
 var appMode = Environment.GetEnvironmentVariable("APP_MODE") ?? "Development";
+var appVersion = "lab10-v1";
 
 builder.Services.AddControllers();
 
@@ -125,9 +126,9 @@ app.MapGet(
     "/api/config",
     () => Results.Ok(new
     {
-        appMode
+        appMode,
+        appVersion
     }));
-    
 app.MapControllers();
 
 app.MapGet(
