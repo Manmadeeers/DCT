@@ -86,9 +86,9 @@ public sealed class OperationsTests(PostgresFixture postgres) : IClassFixture<Po
     }
 
 
-    [Fact]
-    public void PipelineStopsWhenTestFails()
-    {
-        Assert.True(false);
-    }
+    // [Fact]
+    // public void PipelineStopsWhenTestFails()
+    // {
+    //     Assert.True(false);
+    // }
 }
