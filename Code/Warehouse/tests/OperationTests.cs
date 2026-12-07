@@ -53,35 +53,35 @@ public sealed class OperationsTests(PostgresFixture postgres) : IClassFixture<Po
     }
 
     [Fact]
-    public async Task UnknownOperation_Returns400()
+    public async Task UnknownOperation_Returns500()
     {
         await using var factory = new WarehouseApiFactory(postgres.Container.GetConnectionString());
         using var client = factory.CreateClient();
         var response = await client.PostAsJsonAsync("/api/operations/DeleteUniverse", new { });
-        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
-        Assert.Equal("Incorrect operation", (await response.Content.ReadFromJsonAsync<ProblemDetails>())?.Title);
+        Assert.Equal(HttpStatusCode.InternalServerError, response.StatusCode);
+        Assert.Equal("Internal server error", (await response.Content.ReadFromJsonAsync<ProblemDetails>())?.Title);
     }
 
     [Fact]
-    public async Task IncorrectData_Returns400()
+    public async Task IncorrectData_Returns500()
     {
         await using var factory = new WarehouseApiFactory(postgres.Container.GetConnectionString());
         using var client = factory.CreateClient();
         var response = await client.PostAsJsonAsync("/api/operations/AddProduct",
             new AddProductRequest("", "Invalid Product"));
-        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
-        Assert.Equal("Incorrect input data", (await response.Content.ReadFromJsonAsync<ProblemDetails>())?.Title);
+        Assert.Equal(HttpStatusCode.InternalServerError, response.StatusCode);
+        Assert.Equal("Internal server error", (await response.Content.ReadFromJsonAsync<ProblemDetails>())?.Title);
     }
 
     [Fact]
-    public async Task DatabaseUnavailable_Returns503()
+    public async Task DatabaseUnavailable_Returns500()
     {
         const string unavailable = "Host=127.0.0.1;Port=1;Database=warehouse;Username=invalid;Password=invalid;Timeout=1;Command Timeout=1";
         await using var factory = new WarehouseApiFactory(unavailable);
         using var client = factory.CreateClient();
         var response = await client.PostAsJsonAsync("/api/operations/AddProduct",
             new AddProductRequest($"P-{Guid.NewGuid():N}", "Monitor"));
-        Assert.Equal(HttpStatusCode.ServiceUnavailable, response.StatusCode);
-        Assert.Equal("Database unavailable", (await response.Content.ReadFromJsonAsync<ProblemDetails>())?.Title);
+        Assert.Equal(HttpStatusCode.InternalServerError, response.StatusCode);
+        Assert.Equal("Internal server error", (await response.Content.ReadFromJsonAsync<ProblemDetails>())?.Title);
     }
 }

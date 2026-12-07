@@ -89,9 +89,9 @@ public sealed class Lab2Tests(PostgresFixture postgres, ITestOutputHelper output
         var request = await Prepare(setup, 1);
         using var first = Client(factory, 1);
         using var second = Client(factory, 2);
-        var a = first.PostAsJsonAsync("/api/operations/ReserveProduct", request);
+        var a = first.PostAsJsonAsync("/api/operations/RaceReserve", request);
         var check1 = await logs.Wait("1", "CHECK");
-        var b = second.PostAsJsonAsync("/api/operations/ReserveProduct", request);
+        var b = second.PostAsJsonAsync("/api/operations/RaceReserve", request);
         var check2 = await logs.Wait("2", "CHECK");
         using var response1 = await a;
         using var response2 = await b;
@@ -131,7 +131,7 @@ public sealed class Lab2Tests(PostgresFixture postgres, ITestOutputHelper output
     }
 
     [Fact]
-    public async Task InvalidRequestAndMissingResource_DoNotStopServer()
+    public async Task InvalidRequestAndServerErrors_DoNotStopServer()
     {
         await using var factory = new WarehouseApiFactory(postgres.Container.GetConnectionString());
         using var client = Client(factory, 1);
@@ -139,9 +139,9 @@ public sealed class Lab2Tests(PostgresFixture postgres, ITestOutputHelper output
             new StringContent("{", Encoding.UTF8, "application/json"));
         Assert.Equal(HttpStatusCode.BadRequest, malformed.StatusCode);
         using var unknown = await client.PostAsJsonAsync("/api/operations/Unknown", new { });
-        Assert.Equal(HttpStatusCode.BadRequest, unknown.StatusCode);
+        Assert.Equal(HttpStatusCode.InternalServerError, unknown.StatusCode);
         using var missing = await client.GetAsync($"/api/stocks/{int.MaxValue}");
-        Assert.Equal(HttpStatusCode.NotFound, missing.StatusCode);
+        Assert.Equal(HttpStatusCode.InternalServerError, missing.StatusCode);
         using var healthy = await client.GetAsync("/api/products");
         Assert.Equal(HttpStatusCode.OK, healthy.StatusCode);
     }

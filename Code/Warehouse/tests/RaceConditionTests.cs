@@ -70,11 +70,11 @@ public sealed class RaceConditionTests(PostgresFixture postgres)
             1);
 
         var firstTask = firstClient.PostAsJsonAsync(
-            "/api/operations/ReserveProduct",
+            "/api/operations/RaceReserve",
             request);
 
         var secondTask = secondClient.PostAsJsonAsync(
-            "/api/operations/ReserveProduct",
+            "/api/operations/RaceReserve",
             request);
 
         await Task.WhenAll(firstTask, secondTask);
