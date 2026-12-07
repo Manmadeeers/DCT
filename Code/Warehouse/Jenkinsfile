@@ -33,5 +33,12 @@ pipeline {
                 '''
             }
         }
+        stage('Restore') {
+            steps {
+                dir('Code/Warehouse') {
+                sh 'dotnet restore Warehouse.sln'
+                }
+            }
+        }
     }
 }
