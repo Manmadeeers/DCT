@@ -107,5 +107,32 @@ pipeline {
                 }
             }
         }
+        stage('Deploy') {
+            steps {
+                dir('Code/Warehouse') {
+                    sh '''
+                set -eu
+
+                kubectl --context "$KUBE_CONTEXT" \
+                    get deployment warehouse-api
+
+                kubectl --context "$KUBE_CONTEXT" \
+                    set image deployment/warehouse-api \
+                    "warehouse-api=$IMAGE_NAME:$BUILD_NUMBER"
+
+                kubectl --context "$KUBE_CONTEXT" \
+                    rollout status deployment/warehouse-api \
+                    --timeout=180s
+
+                kubectl --context "$KUBE_CONTEXT" \
+                    get deployment warehouse-api \
+                    -o jsonpath='{.spec.template.spec.containers[0].image}{"\\n"}'
+
+                kubectl --context "$KUBE_CONTEXT" \
+                    get pods -l app=warehouse-api -o wide
+            '''
+                }
+            }
+        }
     }
 }
