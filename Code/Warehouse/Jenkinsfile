@@ -74,9 +74,9 @@ pipeline {
             post {
                 always {
                     archiveArtifacts(
-                artifacts: 'Code/Warehouse/TestResults/*.trx',
-                allowEmpty: true
-            )
+            artifacts: 'Code/Warehouse/TestResults/*.trx',
+            allowEmptyArchive: true
+        )
                 }
             }
         }
