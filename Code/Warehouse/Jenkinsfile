@@ -83,5 +83,28 @@ pipeline {
                 }
             }
         }
+        stage('Package') {
+            steps {
+                dir('Code/Warehouse') {
+                    sh '''
+                set -eu
+
+                dotnet publish src/Warehouse.csproj \
+                    --configuration Release \
+                    --no-restore \
+                    --output docker-publish/api
+
+                docker --context "$DOCKER_CONTEXT" build \
+                    --file Dockerfile.api \
+                    --tag "$IMAGE_NAME:$BUILD_NUMBER" \
+                    .
+
+                docker --context "$DOCKER_CONTEXT" image inspect \
+                    "$IMAGE_NAME:$BUILD_NUMBER" \
+                    --format 'ID={{.Id}} Size={{.Size}} Created={{.Created}}'
+            '''
+                }
+            }
+        }
     }
 }
