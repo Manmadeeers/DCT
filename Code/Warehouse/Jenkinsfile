@@ -1,0 +1,37 @@
+pipeline {
+    agent any
+
+    options {
+        skipDefaultCheckout(true)
+        timestamps()
+    }
+
+    environment {
+        DOCKER_CONTEXT = 'desktop-linux'
+        KUBE_CONTEXT = 'docker-desktop'
+    }
+
+    stages {
+        stage('Checkout') {
+            steps {
+                checkout scm
+                sh 'git log -1 --oneline'
+            }
+        }
+
+        stage('Check environment') {
+            steps {
+                sh '''
+                    set -eu
+
+                    git --version
+                    dotnet --version
+                    docker --context "$DOCKER_CONTEXT" version
+                    kubectl version --client
+                    kubectl --context "$KUBE_CONTEXT" get nodes
+                    java -version
+                '''
+            }
+        }
+    }
+}
