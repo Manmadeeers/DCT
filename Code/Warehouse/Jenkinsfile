@@ -36,7 +36,47 @@ pipeline {
         stage('Restore') {
             steps {
                 dir('Code/Warehouse') {
-                sh 'dotnet restore Warehouse.sln'
+                    sh 'dotnet restore Warehouse.sln'
+                }
+            }
+        }
+        stage('Build') {
+            steps {
+                dir('Code/Warehouse') {
+                    sh '''
+                dotnet build Warehouse.sln \
+                    --configuration Release \
+                    --no-restore
+                '''
+                }
+            }
+        }
+        stage('Test') {
+            steps {
+                dir('Code/Warehouse') {
+                    sh '''
+                set -eu
+
+                DOCKER_HOST_VALUE="$(docker context inspect "$DOCKER_CONTEXT" \
+                    --format '{{.Endpoints.docker.Host}}')"
+
+                export DOCKER_HOST="$DOCKER_HOST_VALUE"
+
+                dotnet test tests/Warehouse.Tests.csproj \
+                    --configuration Release \
+                    --no-build \
+                    --logger "trx;LogFileName=warehouse-tests.trx" \
+                    --results-directory TestResults
+            '''
+                }
+            }
+
+            post {
+                always {
+                    archiveArtifacts(
+                artifacts: 'Code/Warehouse/TestResults/*.trx',
+                allowEmpty: true
+            )
                 }
             }
         }
