@@ -84,4 +84,11 @@ public sealed class OperationsTests(PostgresFixture postgres) : IClassFixture<Po
         Assert.Equal(HttpStatusCode.InternalServerError, response.StatusCode);
         Assert.Equal("Internal server error", (await response.Content.ReadFromJsonAsync<ProblemDetails>())?.Title);
     }
+
+
+    [Fact]
+    public void PipelineStopsWhenTestFails()
+    {
+        Assert.True(false);
+    }
 }
