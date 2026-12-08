@@ -127,7 +127,8 @@ app.MapGet(
     () => Results.Ok(new
     {
         appMode,
-        appVersion
+        appVersion,
+        15
     }));
 app.MapControllers();
 
